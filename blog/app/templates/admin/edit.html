@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}{{ _("admin_edit_title_edit") if post else _("admin_edit_title") }}{% endblock %}
+{% block content %}
+<h1 class="page-title">{{ _("admin_edit_title_edit") if post else _("admin_edit_title") }}</h1>
+<form method="post" action="/admin/post/save" class="post-form">
+    {% if post %}
+    <input type="hidden" name="post_id" value="{{ post.id }}">
+    {% else %}
+    <input type="hidden" name="post_id" value="0">
+    {% endif %}
+    <div class="form-group">
+        <label for="title">{{ _("admin_edit_label_title") }}</label>
+        <input type="text" id="title" name="title" value="{{ post.title if post else '' }}" required>
+    </div>
+    <div class="form-group">
+        <label for="slug">{{ _("admin_edit_label_slug") }}</label>
+        <input type="text" id="slug" name="slug" value="{{ post.slug if post else '' }}" required placeholder="{{ _('admin_edit_slug_placeholder') }}">
+    </div>
+    <div class="form-group">
+        <label for="tags">{{ _("admin_edit_label_tags") }}</label>
+        <input type="text" id="tags" name="tags" value="{{ post.tags | join(',') if post else '' }}" placeholder="{{ _('admin_edit_tags_placeholder') }}">
+    </div>
+    <div class="form-group">
+        <label for="cover_image">{{ _("admin_edit_label_cover") }}</label>
+        <div style="display:flex;gap:8px;">
+            <input type="text" id="cover_image" name="cover_image" value="{{ post.cover_image if post else '' }}" placeholder="{{ _('admin_edit_cover_placeholder') }}" style="flex:1;">
+            <button type="button" class="btn-sm" onclick="document.getElementById('cover-file-input').click()">{{ _("admin_edit_upload") }}</button>
+            <input type="file" id="cover-file-input" accept="image/*" style="display:none" onchange="uploadCover(this)">
+        </div>
+        <div id="cover-preview" style="margin-top:8px;{% if not post or not post.cover_image %}display:none{% endif %}">
+            <img src="{{ post.cover_image if post else '' }}" alt="" style="max-width:200px;max-height:120px;border-radius:6px;border:1px solid var(--border);">
+        </div>
+    </div>
+    <div class="form-group">
+        <label for="content">{{ _("admin_edit_label_content") }}</label>
+        <div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
+            <button type="button" class="btn-sm" onclick="document.getElementById('file-input').click()">{{ _("admin_edit_upload") }}</button>
+            <input type="file" id="file-input" accept="image/*" style="display:none" onchange="uploadImage(this)">
+        </div>
+        <textarea id="content" name="content" rows="22" required>{{ post.content if post else '' }}</textarea>
+    </div>
+    <div class="form-group form-checkbox">
+        <label>
+            <input type="checkbox" name="published" value="true" {{ "checked" if post and post.published else "" }}>
+            {{ _("admin_edit_publish") }}
+        </label>
+    </div>
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">{{ _("admin_edit_save") }}</button>
+        <a href="/admin" class="btn btn-secondary">{{ _("admin_edit_cancel") }}</a>
+    </div>
+</form>
+<script>
+async function uploadImage(input) {
+    const file = input.files[0];
+    if (!file) return;
+    const form = new FormData();
+    form.append('file', file);
+    const resp = await fetch('/admin/upload', { method: 'POST', body: form });
+    const data = await resp.json();
+    if (data.error) { alert(data.error); return; }
+    const ta = document.getElementById('content');
+    const pos = ta.selectionStart || ta.value.length;
+    ta.value = ta.value.slice(0, pos) + '\n' + data.markdown + '\n' + ta.value.slice(ta.selectionEnd);
+    showToast('{{ _("admin_edit_toast") }}');
+    input.value = '';
+}
+async function uploadCover(input) {
+    const file = input.files[0];
+    if (!file) return;
+    const form = new FormData();
+    form.append('file', file);
+    const resp = await fetch('/admin/upload', { method: 'POST', body: form });
+    const data = await resp.json();
+    if (data.error) { alert(data.error); return; }
+    document.getElementById('cover_image').value = data.url;
+    const preview = document.getElementById('cover-preview');
+    preview.innerHTML = '<img src="' + data.url + '" alt="" style="max-width:200px;max-height:120px;border-radius:6px;border:1px solid var(--border);">';
+    preview.style.display = '';
+    showToast('{{ _("admin_edit_toast") }}');
+    input.value = '';
+}
+function showToast(msg) {
+    const el = document.createElement('div');
+    el.className = 'toast';
+    el.textContent = msg;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 2500);
+}
+</script>
+{% endblock %}

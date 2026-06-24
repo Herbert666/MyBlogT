@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}{{ _("search_title") }}{% endblock %}
+{% block content %}
+<h1 class="page-title">{{ _("search_title") }}</h1>
+<form class="search-form" action="/search" method="get">
+    <input type="text" name="q" value="{{ q }}" placeholder="{{ _('search_placeholder') }}" autofocus>
+    <button type="submit">{{ _("search_btn") }}</button>
+</form>
+{% if q %}
+    {% if posts %}
+    <p style="color: var(--text-muted); margin-bottom: 20px;">{{ _("search_result", count=posts|length, q=q) }}</p>
+    <div class="post-list">
+        {% for post in posts %}
+        <div class="post-item">
+            <div class="post-item-text">
+                <span class="post-date">{{ post.created_at[:10] }}</span>
+                <a href="/post/{{ post.slug }}">{{ post.title }}</a>
+            </div>
+            <span class="post-arrow">→</span>
+        </div>
+        {% endfor %}
+    </div>
+        {% if total_pages > 1 %}
+        <div class="pagination">
+            {% if page > 1 %}
+            <a href="/search?q={{ q }}&page={{ page - 1 }}">{{ _("pagination_prev") }}</a>
+            {% endif %}
+            <span>{{ page }} / {{ total_pages }}</span>
+            {% if page < total_pages %}
+            <a href="/search?q={{ q }}&page={{ page + 1 }}">{{ _("pagination_next") }}</a>
+            {% endif %}
+        </div>
+        {% endif %}
+    {% else %}
+    <p class="empty">{{ _("search_no_result", q=q) }}</p>
+    {% endif %}
+{% endif %}
+{% endblock %}

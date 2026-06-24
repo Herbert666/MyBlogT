@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}{{ _("archive_title") }}{% endblock %}
+{% block content %}
+<h1 class="page-title">{{ _("archive_title") }}</h1>
+<p style="color: var(--text-muted); margin-bottom: 28px;">{{ _("archive_total", count=total) }}</p>
+{% for month, posts in groups %}
+<div class="archive-group">
+    <h2 class="archive-month">{{ month }}</h2>
+    <ul class="archive-list">
+        {% for post in posts %}
+        <li>
+            <span class="date">{{ post.created_at[8:10] }}</span>
+            <a href="/post/{{ post.slug }}">{{ post.title }}</a>
+        </li>
+        {% endfor %}
+    </ul>
+</div>
+{% endfor %}
+{% if not groups %}
+<p class="empty">{{ _("archive_empty") }}</p>
+{% endif %}
+{% endblock %}

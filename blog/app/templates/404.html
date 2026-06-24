@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}{{ _("404_title") }}{% endblock %}
+{% block content %}
+<div style="text-align: center; padding: 80px 0;">
+    <h1 style="font-size: 4rem; font-weight: 800; color: var(--text);">404</h1>
+    <p style="color: var(--text-muted); margin: 16px 0 24px;">{{ _("404_msg") }}</p>
+    <a class="btn btn-primary" href="/">{{ _("404_back") }}</a>
+</div>
+{% endblock %}

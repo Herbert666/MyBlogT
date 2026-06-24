@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}{{ _("about_title") }}{% endblock %}
+{% block content %}
+{% if profile and profile.name %}
+<div class="about-profile">
+    <div class="about-header">
+        <div class="about-avatar">
+            {% if profile.avatar %}
+            <img src="{{ profile.avatar }}" alt="{{ profile.name }}" style="width:100px;height:100px;border-radius:50%;object-fit:cover;">
+            {% else %}
+            <div class="avatar-placeholder" style="width:100px;height:100px;font-size:2.2rem;">{{ profile.name[:1] }}</div>
+            {% endif %}
+        </div>
+        <div>
+            <h1 style="font-size:1.8rem;font-weight:800;margin-bottom:4px;">{{ profile.name }}</h1>
+            <p style="color:var(--text-muted);font-size:1.05rem;margin-bottom:6px;">{{ profile.title }}</p>
+            {% if profile.company or profile.location %}
+            <p style="color:var(--text-light);font-size:0.9rem;margin-bottom:12px;">
+                {{ profile.company }}{% if profile.company and profile.location %} · {% endif %}{{ profile.location }}
+            </p>
+            {% endif %}
+        </div>
+    </div>
+    {% if profile.skills %}
+    <div class="about-section">
+        <h2>{{ _("about_interests") }}</h2>
+        <div class="tags">
+            {% for skill in profile.skills %}
+            <span class="tag">{{ skill }}</span>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+    {% if profile.bio_html %}
+    <div class="about-section post-content">
+        <h2>{{ _("about_bio") }}</h2>
+        {{ profile.bio_html | safe }}
+    </div>
+    {% endif %}
+</div>
+{% else %}
+<div class="about-profile">
+    <h1 class="page-title">{{ _("about_title") }}</h1>
+    <p>{{ _("about_fallback") }}</p>
+</div>
+{% endif %}
+{% endblock %}

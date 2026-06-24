@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}{{ _("admin_profile_title") }}{% endblock %}
+{% block content %}
+<h1 class="page-title">{{ _("admin_profile_header") }}</h1>
+<form method="post" action="/admin/profile/save">
+    <div class="form-row" style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+        <div class="form-group">
+            <label for="name">{{ _("admin_profile_name") }}</label>
+            <input type="text" id="name" name="name" value="{{ profile.name }}">
+        </div>
+        <div class="form-group">
+            <label for="title">{{ _("admin_profile_title_field") }}</label>
+            <input type="text" id="title" name="title" value="{{ profile.title }}">
+        </div>
+        <div class="form-group">
+            <label for="company">{{ _("admin_profile_company") }}</label>
+            <input type="text" id="company" name="company" value="{{ profile.company }}">
+        </div>
+        <div class="form-group">
+            <label for="location">{{ _("admin_profile_location") }}</label>
+            <input type="text" id="location" name="location" value="{{ profile.location }}">
+        </div>
+        <div class="form-group">
+            <label for="email">{{ _("admin_profile_email") }}</label>
+            <input type="text" id="email" name="email" value="{{ profile.email }}">
+        </div>
+        <div class="form-group">
+            <label for="website">{{ _("admin_profile_website") }}</label>
+            <input type="text" id="website" name="website" value="{{ profile.website }}">
+        </div>
+        <div class="form-group">
+            <label for="github">{{ _("admin_profile_github") }}</label>
+            <input type="text" id="github" name="github" value="{{ profile.github }}">
+        </div>
+        <div class="form-group">
+            <label for="linkedin">{{ _("admin_profile_linkedin") }}</label>
+            <input type="text" id="linkedin" name="linkedin" value="{{ profile.linkedin }}">
+        </div>
+        <div class="form-group">
+            <label for="twitter">{{ _("admin_profile_twitter") }}</label>
+            <input type="text" id="twitter" name="twitter" value="{{ profile.twitter }}">
+        </div>
+        <div class="form-group">
+            <label for="avatar">{{ _("admin_profile_avatar") }}</label>
+            <div style="display:flex;gap:8px;">
+                <input type="text" id="avatar" name="avatar" value="{{ profile.avatar }}" placeholder="{{ _('admin_profile_avatar_placeholder') }}" style="flex:1;">
+                <button type="button" class="btn-sm" onclick="document.getElementById('avatar-file-input').click()">{{ _("admin_edit_upload") }}</button>
+                <input type="file" id="avatar-file-input" accept="image/*" style="display:none" onchange="uploadAvatar(this)">
+            </div>
+            <div id="avatar-preview" style="margin-top:8px;{% if not profile or not profile.avatar %}display:none{% endif %}">
+                <img src="{{ profile.avatar if profile else '' }}" alt="" style="width:80px;height:80px;border-radius:50%;object-fit:cover;border:1px solid var(--border);">
+            </div>
+        </div>
+    </div>
+    <div class="form-group">
+        <label for="skills">{{ _("admin_profile_skills") }}</label>
+        <input type="text" id="skills" name="skills" value="{{ profile.skills | join(',') if profile.skills else '' }}" placeholder="{{ _('admin_profile_skills_placeholder') }}">
+    </div>
+    <div class="form-group">
+        <label for="bio">{{ _("admin_profile_bio") }}</label>
+        <textarea id="bio" name="bio" rows="16">{{ profile.bio if profile.bio else '' }}</textarea>
+    </div>
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">{{ _("admin_profile_save") }}</button>
+        <a href="/admin" class="btn btn-secondary">{{ _("admin_profile_cancel") }}</a>
+    </div>
+</form>
+<script>
+async function uploadAvatar(input) {
+    const file = input.files[0];
+    if (!file) return;
+    const form = new FormData();
+    form.append('file', file);
+    const resp = await fetch('/admin/upload', { method: 'POST', body: form });
+    const data = await resp.json();
+    if (data.error) { alert(data.error); return; }
+    document.getElementById('avatar').value = data.url;
+    const preview = document.getElementById('avatar-preview');
+    preview.innerHTML = '<img src="' + data.url + '" alt="" style="width:80px;height:80px;border-radius:50%;object-fit:cover;border:1px solid var(--border);">';
+    preview.style.display = '';
+    input.value = '';
+}
+</script>
+{% endblock %}

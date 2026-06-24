@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% block title %}{{ _("site_title") }}{% endblock %}
+
+{% block hero %}
+<section class="hero">
+    <div class="container">
+        <div class="hero-inner">
+            <div class="hero-text">
+                <p class="hero-greeting">Hey Friends 👋</p>
+                <h1>{{ profile.name if profile and profile.name else _("site_title") }}</h1>
+                <p>{{ _("hero_intro") }}</p>
+                <div class="hero-newsletter">
+                    <p>{{ _("section_newsletter_subtitle", count=subscriber_count) }}</p>
+                    <p style="font-size:0.9rem;color:var(--text-muted);margin-bottom:10px;">{{ _("section_newsletter_desc") }}</p>
+                    <form class="newsletter-form" id="subscribe-form">
+                        <input type="email" id="subscribe-email" placeholder="{{ _('hero_newsletter_placeholder') }}" required>
+                        <button type="submit">{{ _("hero_newsletter_btn") }}</button>
+                    </form>
+                    <p id="subscribe-msg" style="font-size:0.82rem;margin-top:6px;display:none;"></p>
+                </div>
+            </div>
+            {% if profile %}
+            <div class="hero-avatar">
+                {% if profile.avatar %}
+                <img src="{{ profile.avatar }}" alt="{{ profile.name }}">
+                {% else %}
+                <div class="avatar-placeholder">{{ profile.name[:1] if profile.name else "M" }}</div>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block content %}
+{# Featured Section #}
+{% if featured and page == 1 %}
+<section class="featured-section">
+    <div class="section-header">
+        <h2>{{ _("section_latest") }}</h2>
+        <a href="/archive">{{ _("section_all_posts") }} →</a>
+    </div>
+    <div class="featured-grid">
+        {% for f in featured %}
+        <a href="/post/{{ f.slug }}" class="featured-card">
+            {% if f.cover_image %}
+            <img src="{{ f.cover_image }}" alt="" loading="lazy">
+            {% endif %}
+            <div class="featured-card-body">
+                <h3>{{ f.title }}</h3>
+                {% if f.excerpt %}
+                <p>{{ f.excerpt }}</p>
+                {% endif %}
+                <div class="featured-meta">{{ f.created_at }} · {{ f.reading_time }} {{ _("post_min_read") }}</div>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+{# Tag Filter #}
+{% if all_tags %}
+<div class="tag-filter">
+    <div class="tag-filter-inner">
+        <a class="tag-filter-btn active" href="/">{{ _("nav_all") }}</a>
+        {% for tag in all_tags[:15] %}
+        <a class="tag-filter-btn" href="/search?q={{ tag }}">{{ tag }}</a>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+{# Post Cards #}
+{% if posts %}
+<div class="post-cards">
+    {% for post in posts %}
+    <a href="/post/{{ post.slug }}" class="post-card">
+        {% if post.cover_image %}
+        <img class="post-card-img" src="{{ post.cover_image }}" alt="" loading="lazy">
+        {% endif %}
+        <div class="post-card-body">
+            <div class="post-card-title">{{ post.title }}</div>
+            {% if post.excerpt %}
+            <div class="post-card-excerpt">{{ post.excerpt }}</div>
+            {% endif %}
+            <div class="post-card-meta">
+                <span>{{ post.created_at }}</span>
+                <span>·</span>
+                <span>{{ post.reading_time }} {{ _("post_min_read") }}</span>
+                {% if post.tags %}
+                <span class="post-card-tags">
+                    {% for tag in post.tags[:3] %}
+                    <span class="tag-sm">{{ tag }}</span>
+                    {% endfor %}
+                </span>
+                {% endif %}
+            </div>
+        </div>
+    </a>
+    {% endfor %}
+</div>
+    {% if total_pages > 1 %}
+    <div class="pagination">
+        {% if page > 1 %}
+        <a href="/?page={{ page - 1 }}">{{ _("pagination_prev") }}</a>
+        {% endif %}
+        <span>{{ page }} / {{ total_pages }}</span>
+        {% if page < total_pages %}
+        <a href="/?page={{ page + 1 }}">{{ _("pagination_next") }}</a>
+        {% endif %}
+    </div>
+    {% endif %}
+{% else %}
+<p class="empty">{{ _("archive_empty") }}</p>
+{% endif %}
+<script>
+document.getElementById('subscribe-form')?.addEventListener('submit', async function(e) {
+    e.preventDefault();
+    var email = document.getElementById('subscribe-email').value.trim();
+    var msgEl = document.getElementById('subscribe-msg');
+    msgEl.style.display = 'block';
+    try {
+        var resp = await fetch('/subscribe', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({email: email})
+        });
+        var data = await resp.json();
+        msgEl.textContent = data.msg;
+        msgEl.style.color = data.ok ? '#16a34a' : '#dc2626';
+        if (data.ok) {
+            document.getElementById('subscribe-email').value = '';
+        }
+    } catch(e) {
+        msgEl.textContent = 'Error';
+        msgEl.style.color = '#dc2626';
+    }
+});
+</script>
+{% endblock %}

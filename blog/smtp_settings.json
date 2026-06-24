@@ -1,0 +1,9 @@
+{
+  "host": "smtp.qq.com",
+  "port": 587,
+  "user": "1356098045@qq.com",
+  "password": "gkhqqfhztnjsgidf",
+  "from_name": "明远小馆",
+  "from_email": "1356098045@qq.com",
+  "use_tls": true
+}

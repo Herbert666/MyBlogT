@@ -1,0 +1,11 @@
+Settings:
+  host: smtp.qq.com
+  port: 587
+  user: 1356098045@qq.com
+  from_email: 1356098045@qq.com
+  use_tls: True
+
+Connecting to smtp.qq.com:587...
+  TLS OK
+  LOGIN OK!
+  ERROR: SMTPDataError: (550, b'The "From" header is missing or invalid. Please follow RFC5322, RFC2047, RFC822 standard protocol. https://service.mail.qq.com/detail/124/995.')

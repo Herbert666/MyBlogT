@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="{{ lang or 'zh-hans' }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{{ _("site_title") }}{% endblock %}</title>
+    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+    <link rel="apple-touch-icon" href="/static/favicon.svg">
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="alternate" type="application/rss+xml" title="{{ _('site_title') }}" href="/feed.xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+<script>
+function switchLang(code) {
+    var path = window.location.pathname;
+    // strip existing lang prefix
+    path = path.replace(/^\/(zh-hans|zh-hant|en|fr)/, '') || '/';
+    if (code === 'zh-hans') {
+        window.location.href = path;
+    } else {
+        window.location.href = '/' + code + path;
+    }
+}
+</script>
+    <nav class="navbar">
+        <div class="navbar-inner">
+            <a class="brand" href="/">
+                <img src="/static/logo.svg" alt="{{ _('brand') }}" height="26">
+            </a>
+            <div class="nav-right">
+                <div class="nav-links">
+                    <a href="/">{{ _("nav_home") }}</a>
+                    <a href="/archive">{{ _("nav_archive") }}</a>
+                    <a href="/tags">{{ _("nav_tags") }}</a>
+                    <a href="/search">{{ _("nav_search") }}</a>
+                    <a href="/about">{{ _("nav_about") }}</a>
+                </div>
+                <div class="lang-switcher">
+                    <select onchange="switchLang(this.value)">
+                        {% for l in langs %}
+                        <option value="{{ l.code }}" {% if l.active %}selected{% endif %}>{{ l.label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main>
+        {% block hero %}{% endblock %}
+        <div class="container">
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="footer-inner">
+            <span>{{ _("footer_text") }}</span>
+            <div class="footer-links">
+                <a href="/about">{{ _("nav_about") }}</a>
+                <a href="/feed.xml">RSS</a>
+                <a href="/admin" style="color:var(--text-light)">{{ _("nav_admin") }}</a>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

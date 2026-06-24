@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 34" fill="none">
+  <path d="M6 28 L12 14 L18 20 L24 6 L30 28" stroke="#f59e0b" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="24" cy="6" r="2.2" fill="#f59e0b"/>
+  <text x="42" y="23" font-family="system-ui,-apple-system,sans-serif" font-size="16" font-weight="700" fill="#1a1a1a" letter-spacing="-0.3">明远小馆</text>
+</svg>

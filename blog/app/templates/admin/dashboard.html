@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}{{ _("admin_title") }}{% endblock %}
+{% block content %}
+<div class="admin-header">
+    <h1 class="page-title" style="margin-bottom:0">{{ _("admin_dashboard") }}</h1>
+    <div class="admin-actions">
+        <a href="/admin/profile" class="btn btn-secondary">{{ _("admin_edit_profile") }}</a>
+        <a href="/admin/subscribers" class="btn btn-secondary">{{ _("admin_subscribers") }} ({{ subscriber_count }})</a>
+        <a href="/admin/newsletter" class="btn btn-secondary">{{ _("admin_newsletter") }}</a>
+        <a href="/admin/post/new" class="btn btn-primary">{{ _("admin_new_post") }}</a>
+        <a href="/admin/logout" class="btn btn-secondary">{{ _("admin_logout") }}</a>
+    </div>
+</div>
+<table class="admin-table">
+    <thead>
+        <tr>
+            <th>{{ _("admin_col_title") }}</th>
+            <th>{{ _("admin_col_tags") }}</th>
+            <th>{{ _("admin_col_views") }}</th>
+            <th>{{ _("admin_col_status") }}</th>
+            <th>{{ _("admin_col_date") }}</th>
+            <th>{{ _("admin_col_actions") }}</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for post in posts %}
+        <tr>
+            <td><a href="/post/{{ post.slug }}">{{ post.title }}</a></td>
+            <td>{{ post.tags | join(", ") }}</td>
+            <td>{{ post.views or 0 }}</td>
+            <td>{{ _("admin_status_published") if post.published else _("admin_status_draft") }}</td>
+            <td>{{ post.created_at }}</td>
+            <td class="actions">
+                <a href="/admin/post/{{ post.id }}/edit" class="btn-sm">{{ _("admin_btn_edit") }}</a>
+                {% if post.published and subscriber_count > 0 %}
+                <button class="btn-sm" onclick="notifySubscribers({{ post.id }}, this)" style="background:var(--accent-light);color:var(--accent);">{{ _("admin_btn_notify") }}</button>
+                {% endif %}
+                <form method="post" action="/admin/post/{{ post.id }}/delete" style="display:inline" onsubmit="return confirm('{{ _("admin_confirm_delete") }}')">
+                    <button type="submit" class="btn-sm btn-danger">{{ _("admin_btn_delete") }}</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% if not posts %}
+<p class="empty">{{ _("admin_empty") }}，<a href="/admin/post/new" style="color:var(--accent)">{{ _("admin_empty_new") }}</a></p>
+{% endif %}
+<script>
+async function notifySubscribers(postId, btn) {
+    if (!confirm('{{ _("newsletter_confirm_send") }}')) return;
+    btn.textContent = '...';
+    btn.disabled = true;
+    const resp = await fetch('/admin/newsletter/' + postId + '/notify', { method: 'POST' });
+    const data = await resp.json();
+    btn.textContent = data.ok ? '{{ _("admin_btn_notified") }}' : '{{ _("admin_btn_notify_fail") }}';
+    if (!data.ok) setTimeout(function() { btn.textContent = '{{ _("admin_btn_notify") }}'; btn.disabled = false; }, 3000);
+}
+</script>
+{% endblock %}

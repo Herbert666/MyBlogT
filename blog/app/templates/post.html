@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+{% block title %}{{ post.title }}{% endblock %}
+{% block content %}
+<div class="post-layout">
+    {% if toc %}
+    <aside class="toc-sidebar">
+        <div class="toc-sticky">
+            <h3>{{ _("post_toc") }}</h3>
+            <nav class="toc-nav">
+                {% for item in toc %}
+                <a href="#{{ item.slug }}" class="toc-link toc-h{{ item.level }}">{{ item.title }}</a>
+                {% endfor %}
+            </nav>
+        </div>
+    </aside>
+    {% endif %}
+    <div class="post-main">
+        <article class="post-detail">
+            {% if post.cover_image %}
+            <a class="post-cover-wrap" href="javascript:;">
+                <img class="post-cover" src="{{ post.cover_image }}" alt="">
+            </a>
+            {% endif %}
+            <h1>{{ post.title }}</h1>
+            <div class="post-meta">
+                <span>{{ post.created_at }}</span>
+                {% if post.reading_time %}
+                <span class="sep">·</span>
+                <span>{{ post.reading_time }} {{ _("post_min_read") }}</span>
+                {% endif %}
+                {% if post.tags %}
+                <span class="sep">·</span>
+                <span class="tags">
+                    {% for tag in post.tags %}
+                    <a class="tag" href="/search?q={{ tag }}">{{ tag }}</a>
+                    {% endfor %}
+                </span>
+                {% endif %}
+            </div>
+            <div class="post-content" id="post-content">
+                {{ post.content | safe }}
+            </div>
+        </article>
+
+        {% if related %}
+        <section class="related-posts">
+            <h2>{{ _("post_related") }}</h2>
+            <div class="related-list">
+                {% for r in related %}
+                <a href="/post/{{ r.slug }}" class="related-link">
+                    <span class="related-date">{{ r.created_at[:10] }}</span>
+                    <span>{{ r.title }}</span>
+                </a>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+
+        {# Social Share #}
+        <div class="share-section">
+            <h3>{{ _("share_title") }}</h3>
+            <div class="share-buttons">
+                <a class="share-btn share-btn-twitter" href="https://twitter.com/intent/tweet?text={{ post.title | urlencode }}&url={{ request.url }}" target="_blank" rel="noopener">Twitter</a>
+                <a class="share-btn share-btn-weibo" href="https://service.weibo.com/share/share.php?title={{ post.title | urlencode }}&url={{ request.url }}" target="_blank" rel="noopener">微博</a>
+                <button class="share-btn" id="copy-link-btn">{{ _("share_copy_link") }}</button>
+            </div>
+        </div>
+
+        {# Newsletter CTA #}
+        <div class="newsletter-cta">
+            <h3>{{ _("cta_title") }}</h3>
+            <p>{{ _("cta_desc") }}</p>
+            <form class="newsletter-form" id="cta-subscribe-form">
+                <input type="email" id="cta-subscribe-email" placeholder="{{ _('hero_newsletter_placeholder') }}" required>
+                <button type="submit">{{ _("hero_newsletter_btn") }}</button>
+            </form>
+            <p id="cta-subscribe-msg" style="font-size:0.82rem;margin-top:6px;display:none;"></p>
+        </div>
+
+        <a class="back-link" href="/">← {{ _("post_back_home") }}</a>
+    </div>
+</div>
+
+<div class="progress-bar" id="progress-bar"></div>
+<button class="back-to-top" id="back-to-top" aria-label="{{ _('post_back_to_top') }}">&#8593;</button>
+
+<div class="lightbox-overlay" id="lightbox">
+    <button class="lightbox-close" id="lightbox-close">&times;</button>
+    <img id="lightbox-img" src="" alt="">
+</div>
+
+<script>
+(function() {
+    var scrollTop = window.scrollY;
+    var docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    document.getElementById('progress-bar').style.width = (docHeight > 0 ? (scrollTop / docHeight) * 100 : 0) + '%';
+    window.addEventListener('scroll', function() {
+        var st = window.scrollY;
+        var dh = document.documentElement.scrollHeight - window.innerHeight;
+        document.getElementById('progress-bar').style.width = (dh > 0 ? (st / dh) * 100 : 0) + '%';
+    });
+    var btn = document.getElementById('back-to-top');
+    window.addEventListener('scroll', function() { btn.classList.toggle('visible', window.scrollY > 400); });
+    btn.addEventListener('click', function() { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+    document.querySelectorAll('.post-content pre').forEach(function(pre) {
+        var btn = document.createElement('button');
+        btn.className = 'copy-btn';
+        btn.textContent = '{{ _("post_copy_code") }}';
+        btn.addEventListener('click', function() {
+            var code = pre.querySelector('code');
+            var text = code ? code.textContent : pre.textContent;
+            navigator.clipboard.writeText(text).then(function() {
+                btn.textContent = '{{ _("post_copied") }}';
+                setTimeout(function() { btn.textContent = '{{ _("post_copy_code") }}'; }, 2000);
+            });
+        });
+        pre.style.position = 'relative';
+        pre.appendChild(btn);
+    });
+    var tocLinks = document.querySelectorAll('.toc-link');
+    if (tocLinks.length) {
+        window.addEventListener('scroll', function() {
+            var current = '';
+            document.querySelectorAll('.post-content h2, .post-content h3').forEach(function(h) {
+                if (window.scrollY >= h.offsetTop - 100) current = '#' + (h.id || '');
+            });
+            tocLinks.forEach(function(a) { a.classList.toggle('active', a.getAttribute('href') === current); });
+        });
+        document.querySelectorAll('.toc-link').forEach(function(a) {
+            a.addEventListener('click', function(e) {
+                e.preventDefault();
+                var target = document.querySelector(this.getAttribute('href'));
+                if (target) target.scrollIntoView({ behavior: 'smooth' });
+            });
+        });
+    }
+
+    // Lightbox
+    var lb = document.getElementById('lightbox');
+    var lbImg = document.getElementById('lightbox-img');
+    var lbClose = document.getElementById('lightbox-close');
+    function openLightbox(src) { lbImg.src = src; lb.classList.add('active'); }
+    function closeLightbox() { lb.classList.remove('active'); }
+    document.querySelectorAll('.post-cover-wrap').forEach(function(el) {
+        el.addEventListener('click', function(e) {
+            var img = this.querySelector('img');
+            if (img) openLightbox(img.src);
+        });
+    });
+    document.querySelectorAll('.post-content img').forEach(function(img) {
+        img.addEventListener('click', function() { openLightbox(this.src); });
+    });
+    lbClose.addEventListener('click', closeLightbox);
+    lb.addEventListener('click', function(e) { if (e.target === this) closeLightbox(); });
+    document.addEventListener('keydown', function(e) { if (e.key === 'Escape') closeLightbox(); });
+
+    // Copy link button
+    document.getElementById('copy-link-btn')?.addEventListener('click', function() {
+        var b = this;
+        navigator.clipboard.writeText(window.location.href).then(function() {
+            b.textContent = '{{ _('share_copied') }}';
+            setTimeout(function() { b.textContent = '{{ _('share_copy_link') }}'; }, 2000);
+        });
+    });
+
+    // CTA Newsletter
+    document.getElementById('cta-subscribe-form')?.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        var email = document.getElementById('cta-subscribe-email').value.trim();
+        var msgEl = document.getElementById('cta-subscribe-msg');
+        msgEl.style.display = 'block';
+        try {
+            var resp = await fetch('/subscribe', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({email: email})
+            });
+            var data = await resp.json();
+            msgEl.textContent = data.msg;
+            msgEl.style.color = data.ok ? '#16a34a' : '#dc2626';
+            if (data.ok) {
+                document.getElementById('cta-subscribe-email').value = '';
+            }
+        } catch(e) {
+            msgEl.textContent = 'Error';
+            msgEl.style.color = '#dc2626';
+        }
+    });
+})();
+</script>
+{% endblock %}

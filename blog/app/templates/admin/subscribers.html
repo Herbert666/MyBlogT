@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}{{ _("admin_subscribers") }}{% endblock %}
+{% block content %}
+<div class="admin-header">
+    <h1 class="page-title" style="margin-bottom:0">{{ _("admin_subscribers") }} ({{ subscribers | length }})</h1>
+    <div class="admin-actions">
+        <a href="/admin" class="btn btn-secondary">← {{ _("admin_dashboard") }}</a>
+    </div>
+</div>
+<table class="admin-table">
+    <thead>
+        <tr>
+            <th>Email</th>
+            <th>{{ _("admin_col_date") }}</th>
+            <th>{{ _("admin_col_actions") }}</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for sub in subscribers %}
+        <tr>
+            <td>{{ sub.email }}</td>
+            <td>{{ sub.subscribed_at }}</td>
+            <td class="actions">
+                <form method="post" action="/admin/subscriber/{{ sub.id }}/delete" style="display:inline" onsubmit="return confirm('{{ _("admin_confirm_delete") }}')">
+                    <button type="submit" class="btn-sm btn-danger">{{ _("admin_btn_delete") }}</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% if not subscribers %}
+<p class="empty">{{ _("admin_subscribers_empty") }}</p>
+{% endif %}
+{% endblock %}

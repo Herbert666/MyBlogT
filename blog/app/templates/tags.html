@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ _("tags_title") }}{% endblock %}
+{% block content %}
+<h1 class="page-title">{{ _("tags_title") }}</h1>
+<div class="tag-cloud">
+    {% for tag, posts in tags %}
+    <a class="tag-item" href="/search?q={{ tag }}">
+        {{ tag }}
+        <span class="count">{{ posts | length }}</span>
+    </a>
+    {% endfor %}
+</div>
+{% if not tags %}
+<p class="empty">{{ _("tags_empty") }}</p>
+{% endif %}
+{% endblock %}
